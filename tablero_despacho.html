@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de Despacho</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:         #0d0f14;
+    --surface:    #151820;
+    --surface2:   #1c2030;
+    --border:     #2a3040;
+    --accent:     #3b82f6;
+    --accent2:    #f59e0b;
+    --danger:     #ef4444;
+    --success:    #22c55e;
+    --text:       #e2e8f0;
+    --text2:      #94a3b8;
+    --text3:      #4a5568;
+    --falla:      #ef4444;
+    --hab:        #3b82f6;
+    --otro:       #8b5cf6;
+    --font:       'IBM Plex Sans', sans-serif;
+    --mono:       'IBM Plex Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text2);
+    font-family: var(--mono);
+    margin-top: 1px;
+  }
+
+  .header-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+  .week-nav button {
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all .15s;
+  }
+  .week-nav button:hover { background: var(--border); color: var(--text); }
+  .week-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: var(--mono);
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge-readonly {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text2);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .btn {
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all .15s;
+    font-family: var(--font);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+  }
+  .btn-success:hover { background: #16a34a; }
+  .btn-sm { padding: 4px 10px; font-size: 11px; }
+
+  /* ── FALLA BANNER ── */
+  #fallaBanner {
+    display: none;
+    background: linear-gradient(90deg, #7f1d1d, #991b1b);
+    border-bottom: 2px solid var(--falla);
+    padding: 10px 24px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+  }
+
+  /* ── TOOLBAR ── */
+  #toolbar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  #toolbar.visible { display: flex; }
+
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .toolbar-sep {
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+  }
+  .user-pill {
+    font-size: 12px;
+    font-family: var(--mono);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+    color: var(--accent);
+  }
+
+  /* ── MAIN BOARD ── */
+  main {
+    padding: 16px 20px;
+  }
+
+  .week-closed-msg {
+    display: none;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text2);
+    text-align: center;
+  }
+  .week-closed-msg.visible { display: block; }
+
+  /* ── TABLE ── */
+  .board-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+  }
+
+  thead th {
+    padding: 10px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text2);
+    border-bottom: 2px solid var(--border);
+    background: var(--surface);
+    white-space: nowrap;
+    position: sticky;
+    top: 57px;
+    z-index: 10;
+  }
+  thead th:first-child {
+    background: var(--surface);
+    position: sticky;
+    left: 0;
+    z-index: 20;
+    text-align: left;
+    width: 120px;
+  }
+  thead th.tech-col {
+    text-align: center;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .1s;
+  }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+
+  .day-cell {
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--mono);
+    color: var(--text);
+    background: var(--surface);
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+    vertical-align: top;
+  }
+  .day-cell .day-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: capitalize;
+  }
+  .day-cell .day-date {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+  .day-cell.today .day-name { color: var(--accent); }
+  .day-cell.today { border-left: 3px solid var(--accent); }
+
+  .assign-cell {
+    padding: 8px;
+    vertical-align: top;
+    min-width: 130px;
+    max-width: 200px;
+    cursor: default;
+  }
+  .assign-cell.editable { cursor: pointer; }
+  .assign-cell.editable:hover { background: rgba(59,130,246,.06); }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-height: 48px;
+    position: relative;
+  }
+  .card:hover .card-del { opacity: 1; }
+  .card-del {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 2px 4px;
+    border-radius: 3px;
+    opacity: 0;
+    transition: opacity .15s, color .15s;
+  }
+  .card-del:hover { color: var(--danger); }
+
+  .card-aux {
+    font-size: 11px;
+    color: var(--accent2);
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-family: var(--mono);
+  }
+
+  .acts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .act-tag {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .act-tag.falla { background: rgba(239,68,68,.15); color: #fca5a5; border: 1px solid rgba(239,68,68,.3); }
+  .act-tag.habilitacion { background: rgba(59,130,246,.15); color: #93c5fd; border: 1px solid rgba(59,130,246,.3); }
+  .act-tag.alineacion { background: rgba(245,158,11,.15); color: #fcd34d; border: 1px solid rgba(245,158,11,.3); }
+  .act-tag.otro { background: rgba(139,92,246,.15); color: #c4b5fd; border: 1px solid rgba(139,92,246,.3); }
+
+  .empty-cell {
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text3);
+    font-size: 18px;
+  }
+  .assign-cell.editable .empty-cell:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(59,130,246,.04);
+  }
+
+  /* ── MODAL ── */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 460px;
+    padding: 24px;
+    position: relative;
+  }
+  .modal h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .modal .modal-sub {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 20px;
+    font-family: var(--mono);
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 18px;
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: var(--font);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .field select option { background: var(--surface2); }
+
+  /* Acts list in modal */
+  #actsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .act-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .act-row input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: var(--font);
+    outline: none;
+  }
+  .act-row input:focus { border-color: var(--accent); }
+  .act-row select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 8px;
+    font-size: 12px;
+    color: var(--text);
+    font-family: var(--font);
+    outline: none;
+    cursor: pointer;
+  }
+  .act-row button {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background .15s;
+  }
+  .act-row button:hover { background: rgba(239,68,68,.1); }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  /* ── TECHS MODAL ── */
+  #techList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 280px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+  .tech-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .tech-item button {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background .15s;
+  }
+  .tech-item button:hover { background: rgba(239,68,68,.1); }
+
+  .add-tech-row {
+    display: flex;
+    gap: 6px;
+  }
+  .add-tech-row input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: var(--font);
+    outline: none;
+  }
+  .add-tech-row input:focus { border-color: var(--accent); }
+
+  /* ── LOADING / TOAST ── */
+  #loading {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+  }
+  #loading.show { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 13px;
+    z-index: 600;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .25s;
+    max-width: 320px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.ok { border-color: var(--success); color: var(--success); }
+  #toast.err { border-color: var(--danger); color: var(--danger); }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 16px;
+    padding: 8px 20px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 2px;
+  }
+  .ld-falla { background: var(--falla); }
+  .ld-hab   { background: var(--hab); }
+  .ld-ali   { background: var(--accent2); }
+  .ld-otro  { background: var(--otro); }
+
+  /* ── LOGIN MODAL ── */
+  #loginModal .modal { max-width: 360px; }
+
+  .error-msg {
+    font-size: 12px;
+    color: var(--danger);
+    margin-top: 8px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading"><div class="spinner"></div></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- FALLA BANNER -->
+<div id="fallaBanner">⚠ MODO FALLA ACTIVO — Todos los técnicos redirigidos a atención de falla</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">📋</div>
+    <div>
+      <div class="logo-text">Tablero de Despacho</div>
+      <div class="logo-sub" id="headerSub">Cargando...</div>
+    </div>
+  </div>
+
+  <div class="header-center">
+    <div class="week-nav">
+      <button onclick="changeWeek(-1)" title="Semana anterior">‹</button>
+      <span class="week-label" id="weekLabel">—</span>
+      <button onclick="changeWeek(1)" title="Semana siguiente">›</button>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <span class="badge-readonly" id="badgeRO">Solo lectura</span>
+    <button class="btn btn-primary" id="btnEdit" onclick="openLogin()">✎ Editar</button>
+    <button class="btn btn-danger btn-sm" id="btnLogout" style="display:none" onclick="logout()">Salir</button>
+  </div>
+</header>
+
+<!-- TOOLBAR (visible solo en modo edición) -->
+<div id="toolbar">
+  <div class="toolbar-group">
+    <span class="user-pill" id="userPill"></span>
+  </div>
+  <div class="toolbar-sep"></div>
+  <div class="toolbar-group">
+    <button class="btn btn-secondary btn-sm" onclick="openTechs()">👥 Técnicos</button>
+    <button class="btn btn-secondary btn-sm" id="btnFalla" onclick="toggleFalla()">🔴 Modo Falla</button>
+    <button class="btn btn-secondary btn-sm" onclick="closeWeekPrompt()">🔒 Cerrar semana</button>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot ld-falla"></div> Falla</div>
+  <div class="legend-item"><div class="legend-dot ld-hab"></div> Habilitación</div>
+  <div class="legend-item"><div class="legend-dot ld-ali"></div> Alineación</div>
+  <div class="legend-item"><div class="legend-dot ld-otro"></div> Otro</div>
+</div>
+
+<!-- WEEK CLOSED MSG -->
+<div class="week-closed-msg" id="weekClosedMsg">🔒 Esta semana está cerrada. Solo lectura.</div>
+
+<!-- BOARD -->
+<main>
+  <div class="board-wrap">
+    <table id="boardTable">
+      <thead id="boardHead"></thead>
+      <tbody id="boardBody"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ── MODALS ── -->
+
+<!-- LOGIN -->
+<div class="overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <h2>Acceso de Dispatcher</h2>
+    <p class="modal-sub">Solo personal autorizado</p>
+    <div class="field">
+      <label>Usuario</label>
+      <input type="text" id="loginUser" placeholder="usuario" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <p class="error-msg" id="loginErr">Usuario o contraseña incorrectos.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('loginModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="doLogin()">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CELL EDITOR -->
+<div class="overlay" id="cellModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('cellModal')">✕</button>
+    <h2 id="cellModalTitle">Asignar técnico</h2>
+    <p class="modal-sub" id="cellModalSub"></p>
+
+    <div class="field">
+      <label>Auxiliar / Pareja</label>
+      <input type="text" id="cellAux" placeholder="Nombre del auxiliar (opcional)">
+    </div>
+
+    <div class="field">
+      <label>Actividades</label>
+      <div id="actsContainer"></div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:4px" onclick="addActRow()">+ Agregar actividad</button>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="btnDeleteCell" onclick="deleteCurrentCell()">Limpiar</button>
+      <button class="btn btn-secondary" onclick="closeModal('cellModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCurrentCell()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TECHS MANAGER -->
+<div class="overlay" id="techsModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('techsModal')">✕</button>
+    <h2>Gestión de Técnicos</h2>
+    <p class="modal-sub">Plantilla actual</p>
+    <div id="techList"></div>
+    <div class="add-tech-row">
+      <input type="text" id="newTechInput" placeholder="Nombre del nuevo técnico"
+             onkeydown="if(event.key==='Enter') addNewTech()">
+      <button class="btn btn-primary btn-sm" onclick="addNewTech()">Agregar</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('techsModal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  CONFIGURACIÓN
+// ─────────────────────────────────────────────
+const API_URL = 'https://script.google.com/a/macros/xcien.com/s/AKfycbyrN8IvschIsT83Gwivnz7qsNnsGzwrfLNClrqMxkplUeFI-yYRAQHKJiHNmC-lRb8D/exec';
+
+const DAYS_ES = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const TIPO_LABELS = {
+  falla:       '🔴 Falla',
+  habilitacion:'🔵 Habilitación',
+  alineacion:  '🟡 Alineación',
+  otro:        '🟣 Otro'
+};
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let state = {
+  isEditor:    false,
+  usuario:     '',
+  rol:         '',
+  weekOffset:  0,
+  weekId:      '',
+  weekDates:   [],
+  techs:       [],
+  boardData:   [],   // [{weekId, dayKey, tech, aux, acts[], closed}]
+  weekClosed:  false,
+  fallaMode:   false,
+  editCell:    null  // {dayKey, tech}
+};
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  computeWeek();
+  await loadTechs();
+  await loadBoard();
+  renderBoard();
+  startClock();
+});
+
+function startClock() {
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById('headerSub').textContent =
+      now.toLocaleDateString('es-MX', {weekday:'long', year:'numeric', month:'long', day:'numeric'})
+      + ' · ' + now.toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
+  }, 1000);
+}
+
+// ─────────────────────────────────────────────
+//  WEEK HELPERS
+// ─────────────────────────────────────────────
+function computeWeek() {
+  const today = new Date();
+  const dow   = today.getDay(); // 0=Sun
+  const mon   = new Date(today);
+  mon.setDate(today.getDate() - (dow === 0 ? 6 : dow - 1) + (state.weekOffset * 7));
+
+  state.weekDates = [];
+  for (let d = 0; d < 6; d++) {
+    const dt = new Date(mon);
+    dt.setDate(mon.getDate() + d);
+    state.weekDates.push(dt);
+  }
+
+  const y = mon.getFullYear();
+  const m = String(mon.getMonth()+1).padStart(2,'0');
+  const dd = String(mon.getDate()).padStart(2,'0');
+  state.weekId = `${y}-W${m}-${dd}`;
+
+  const opts = { day:'numeric', month:'short' };
+  const s = state.weekDates[0].toLocaleDateString('es-MX', opts);
+  const e = state.weekDates[5].toLocaleDateString('es-MX', opts);
+  document.getElementById('weekLabel').textContent = `${s} — ${e}`;
+}
+
+function dayKey(dt) {
+  return dt.toISOString().slice(0, 10);
+}
+
+function isToday(dt) {
+  const today = new Date();
+  return dt.toDateString() === today.toDateString();
+}
+
+async function changeWeek(dir) {
+  state.weekOffset += dir;
+  computeWeek();
+  await loadBoard();
+  renderBoard();
+}
+
+// ─────────────────────────────────────────────
+//  API CALLS
+// ─────────────────────────────────────────────
+async function apiGet(params) {
+  const qs = new URLSearchParams(params).toString();
+  const r  = await fetch(`${API_URL}?${qs}`);
+  return r.json();
+}
+
+async function apiPost(body) {
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+// ─────────────────────────────────────────────
+//  LOAD DATA
+// ─────────────────────────────────────────────
+async function loadTechs() {
+  if (API_URL.includes('TU_URL')) {
+    state.techs = ['Paco','Rogelio','Armando','Jhony','Marcos','Ivan','Marro'];
+    return;
+  }
+  try {
+    const res = await apiGet({ action: 'getTechs' });
+    if (res.ok) state.techs = res.techs;
+  } catch(e) {
+    state.techs = ['Paco','Rogelio','Armando','Jhony','Marcos','Ivan','Marro'];
+  }
+}
+
+async function loadBoard() {
+  if (API_URL.includes('TU_URL')) {
+    state.boardData  = [];
+    state.weekClosed = false;
+    document.getElementById('weekClosedMsg').classList.remove('visible');
+    return;
+  }
+  showLoading(true);
+  try {
+    const res = await apiGet({ action: 'getBoard', weekId: state.weekId });
+    if (res.ok) {
+      state.boardData  = res.rows;
+      state.weekClosed = res.rows.length > 0 && res.rows.every(r => r.closed);
+    }
+  } catch(e) {
+    state.boardData  = [];
+    state.weekClosed = false;
+  }
+  showLoading(false);
+  const cm = document.getElementById('weekClosedMsg');
+  if (state.weekClosed) cm.classList.add('visible');
+  else cm.classList.remove('visible');
+}
+
+function getCell(dayK, tech) {
+  return state.boardData.find(r => r.dayKey === dayK && r.tech === tech) || null;
+}
+
+// ─────────────────────────────────────────────
+//  RENDER
+// ─────────────────────────────────────────────
+function renderBoard() {
+  renderHead();
+  renderBody();
+}
+
+function renderHead() {
+  const thead = document.getElementById('boardHead');
+  let html = '<tr><th>Día</th>';
+  state.techs.forEach(t => {
+    html += `<th class="tech-col">${t}</th>`;
+  });
+  html += '</tr>';
+  thead.innerHTML = html;
+}
+
+function renderBody() {
+  const tbody = document.getElementById('boardBody');
+  let html = '';
+  state.weekDates.forEach((dt, i) => {
+    const dk = dayKey(dt);
+    const todayCls = isToday(dt) ? ' today' : '';
+    html += `<tr>
+      <td class="day-cell${todayCls}">
+        <div class="day-name">${DAYS_ES[i]}</div>
+        <div class="day-date">${dt.toLocaleDateString('es-MX',{day:'numeric',month:'short'})}</div>
+      </td>`;
+    state.techs.forEach(tech => {
+      const cell = getCell(dk, tech);
+      const canEdit = state.isEditor && !state.weekClosed;
+      html += `<td class="assign-cell${canEdit ? ' editable' : ''}"
+                   onclick="${canEdit ? `openCellEditor('${dk}','${tech}')` : ''}">`;
+      if (cell && (cell.aux || (cell.acts && cell.acts.length > 0 && cell.acts[0]))) {
+        html += `<div class="card">`;
+        if (canEdit) html += `<button class="card-del" onclick="event.stopPropagation();deleteCellDirect('${dk}','${tech}')" title="Limpiar celda">✕</button>`;
+        if (cell.aux) html += `<div class="card-aux">👤 ${cell.aux}</div>`;
+        if (cell.acts && cell.acts.length > 0) {
+          html += `<div class="acts-list">`;
+          cell.acts.forEach(a => {
+            if (!a) return;
+            const [tipo, nombre] = a.includes(':') ? a.split(':') : ['otro', a];
+            html += `<span class="act-tag ${tipo}" title="${nombre}">${nombre}</span>`;
+          });
+          html += `</div>`;
+        }
+        html += `</div>`;
+      } else {
+        html += `<div class="empty-cell">${canEdit ? '+' : ''}</div>`;
+      }
+      html += `</td>`;
+    });
+    html += '</tr>';
+  });
+  tbody.innerHTML = html;
+}
+
+// ─────────────────────────────────────────────
+//  LOGIN / LOGOUT
+// ─────────────────────────────────────────────
+function openLogin() {
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginErr').classList.remove('show');
+  openModal('loginModal');
+}
+
+async function doLogin() {
+  const usuario  = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  if (!usuario || !password) return;
+
+  // Demo mode
+  if (API_URL.includes('TU_URL')) {
+    if (usuario === 'demo' && password === 'demo') {
+      setEditorMode(usuario, 'dispatcher');
+      closeModal('loginModal');
+    } else {
+      document.getElementById('loginErr').classList.add('show');
+    }
+    return;
+  }
+
+  showLoading(true);
+  try {
+    const res = await apiPost({ action: 'login', usuario, password });
+    showLoading(false);
+    if (res.ok) {
+      setEditorMode(res.usuario, res.rol);
+      closeModal('loginModal');
+      toast('✓ Sesión iniciada como ' + res.usuario, 'ok');
+    } else {
+      document.getElementById('loginErr').classList.add('show');
+    }
+  } catch(e) {
+    showLoading(false);
+    document.getElementById('loginErr').classList.add('show');
+  }
+}
+
+function setEditorMode(usuario, rol) {
+  state.isEditor = true;
+  state.usuario  = usuario;
+  state.rol      = rol;
+  document.getElementById('badgeRO').style.display    = 'none';
+  document.getElementById('btnEdit').style.display    = 'none';
+  document.getElementById('btnLogout').style.display  = 'block';
+  document.getElementById('toolbar').classList.add('visible');
+  document.getElementById('userPill').textContent     = '⚡ ' + usuario;
+  renderBoard();
+}
+
+function logout() {
+  state.isEditor = false;
+  state.usuario  = '';
+  document.getElementById('badgeRO').style.display   = '';
+  document.getElementById('btnEdit').style.display   = '';
+  document.getElementById('btnLogout').style.display = 'none';
+  document.getElementById('toolbar').classList.remove('visible');
+  renderBoard();
+}
+
+// ─────────────────────────────────────────────
+//  CELL EDITOR
+// ─────────────────────────────────────────────
+function openCellEditor(dk, tech) {
+  if (!state.isEditor || state.weekClosed) return;
+  state.editCell = { dayKey: dk, tech };
+
+  const cell = getCell(dk, tech);
+  const dt   = state.weekDates.find(d => dayKey(d) === dk);
+  const dayStr = dt ? dt.toLocaleDateString('es-MX', {weekday:'long', day:'numeric', month:'long'}) : dk;
+
+  document.getElementById('cellModalTitle').textContent = tech;
+  document.getElementById('cellModalSub').textContent   = dayStr;
+  document.getElementById('cellAux').value              = cell ? (cell.aux || '') : '';
+
+  // Render acts
+  const container = document.getElementById('actsContainer');
+  container.innerHTML = '';
+  const acts = cell && cell.acts && cell.acts.length > 0 ? cell.acts.filter(Boolean) : [];
+  if (acts.length === 0) {
+    addActRow();
+  } else {
+    acts.forEach(a => {
+      const [tipo, nombre] = a.includes(':') ? a.split(':') : ['otro', a];
+      addActRow(nombre, tipo);
+    });
+  }
+
+  openModal('cellModal');
+}
+
+function addActRow(nombre = '', tipo = 'otro') {
+  const row = document.createElement('div');
+  row.className = 'act-row';
+  row.innerHTML = `
+    <input type="text" placeholder="Nombre de la actividad" value="${nombre}">
+    <select>
+      <option value="falla"       ${tipo==='falla'       ?'selected':''}>🔴 Falla</option>
+      <option value="habilitacion"${tipo==='habilitacion'?'selected':''}>🔵 Habilitación</option>
+      <option value="alineacion"  ${tipo==='alineacion'  ?'selected':''}>🟡 Alineación</option>
+      <option value="otro"        ${tipo==='otro'        ?'selected':''}>🟣 Otro</option>
+    </select>
+    <button onclick="this.parentElement.remove()" title="Quitar">✕</button>
+  `;
+  document.getElementById('actsContainer').appendChild(row);
+}
+
+async function saveCurrentCell() {
+  if (!state.editCell) return;
+  const { dayKey: dk, tech } = state.editCell;
+  const aux   = document.getElementById('cellAux').value.trim();
+  const rows  = document.querySelectorAll('#actsContainer .act-row');
+  const acts  = [];
+  rows.forEach(row => {
+    const nombre = row.querySelector('input').value.trim();
+    const tipo   = row.querySelector('select').value;
+    if (nombre) acts.push(`${tipo}:${nombre}`);
+  });
+
+  if (API_URL.includes('TU_URL')) {
+    // Demo: update local state
+    const idx = state.boardData.findIndex(r => r.dayKey === dk && r.tech === tech);
+    if (idx >= 0) { state.boardData[idx].aux = aux; state.boardData[idx].acts = acts; }
+    else state.boardData.push({ weekId: state.weekId, dayKey: dk, tech, aux, acts, closed: false });
+    closeModal('cellModal');
+    renderBoard();
+    toast('✓ Guardado (modo demo)', 'ok');
+    return;
+  }
+
+  showLoading(true);
+  try {
+    const res = await apiPost({
+      action: 'saveCell',
+      weekId: state.weekId,
+      dayKey: dk, tech, aux, acts,
+      usuario: state.usuario
+    });
+    if (res.ok) {
+      await loadBoard();
+      renderBoard();
+      closeModal('cellModal');
+      toast('✓ Guardado', 'ok');
+    } else {
+      toast('✗ ' + res.error, 'err');
+    }
+  } catch(e) {
+    toast('✗ Error de conexión', 'err');
+  }
+  showLoading(false);
+}
+
+async function deleteCurrentCell() {
+  if (!state.editCell) return;
+  const { dayKey: dk, tech } = state.editCell;
+  await deleteCellDirect(dk, tech);
+  closeModal('cellModal');
+}
+
+async function deleteCellDirect(dk, tech) {
+  if (API_URL.includes('TU_URL')) {
+    state.boardData = state.boardData.filter(r => !(r.dayKey === dk && r.tech === tech));
+    renderBoard();
+    toast('✓ Celda limpiada', 'ok');
+    return;
+  }
+  showLoading(true);
+  try {
+    const res = await apiPost({
+      action: 'deleteCell',
+      weekId: state.weekId,
+      dayKey: dk, tech,
+      usuario: state.usuario
+    });
+    if (res.ok) {
+      await loadBoard();
+      renderBoard();
+      toast('✓ Celda limpiada', 'ok');
+    } else {
+      toast('✗ ' + res.error, 'err');
+    }
+  } catch(e) {
+    toast('✗ Error de conexión', 'err');
+  }
+  showLoading(false);
+}
+
+// ─────────────────────────────────────────────
+//  TECHS MANAGER
+// ─────────────────────────────────────────────
+function openTechs() {
+  renderTechList();
+  openModal('techsModal');
+}
+
+function renderTechList() {
+  const list = document.getElementById('techList');
+  list.innerHTML = state.techs.map(t =>
+    `<div class="tech-item">
+      <span>${t}</span>
+      <button onclick="removeTech('${t}')" title="Quitar">✕</button>
+    </div>`
+  ).join('');
+}
+
+async function addNewTech() {
+  const input  = document.getElementById('newTechInput');
+  const nombre = input.value.trim();
+  if (!nombre) return;
+
+  if (API_URL.includes('TU_URL')) {
+    if (!state.techs.includes(nombre)) { state.techs.push(nombre); renderBoard(); }
+    input.value = '';
+    renderTechList();
+    return;
+  }
+
+  showLoading(true);
+  try {
+    const res = await apiPost({ action: 'addTech', nombre });
+    if (res.ok) { await loadTechs(); renderBoard(); input.value = ''; renderTechList(); }
+    else toast('✗ ' + res.error, 'err');
+  } catch(e) { toast('✗ Error', 'err'); }
+  showLoading(false);
+}
+
+async function removeTech(nombre) {
+  if (!confirm(`¿Quitar a ${nombre} de la plantilla?`)) return;
+
+  if (API_URL.includes('TU_URL')) {
+    state.techs = state.techs.filter(t => t !== nombre);
+    renderBoard();
+    renderTechList();
+    return;
+  }
+
+  showLoading(true);
+  try {
+    const res = await apiPost({ action: 'removeTech', nombre });
+    if (res.ok) { await loadTechs(); renderBoard(); renderTechList(); }
+    else toast('✗ ' + res.error, 'err');
+  } catch(e) { toast('✗ Error', 'err'); }
+  showLoading(false);
+}
+
+// ─────────────────────────────────────────────
+//  FALLA MODE
+// ─────────────────────────────────────────────
+function toggleFalla() {
+  state.fallaMode = !state.fallaMode;
+  const banner = document.getElementById('fallaBanner');
+  const btn    = document.getElementById('btnFalla');
+  banner.style.display = state.fallaMode ? 'block' : 'none';
+  btn.textContent = state.fallaMode ? '🟢 Quitar falla' : '🔴 Modo Falla';
+  btn.style.background = state.fallaMode ? 'rgba(239,68,68,.2)' : '';
+}
+
+// ─────────────────────────────────────────────
+//  CLOSE WEEK
+// ─────────────────────────────────────────────
+async function closeWeekPrompt() {
+  if (!confirm(`¿Cerrar la semana ${state.weekId}? Esta acción no se puede deshacer.`)) return;
+
+  if (API_URL.includes('TU_URL')) {
+    state.weekClosed = true;
+    document.getElementById('weekClosedMsg').classList.add('visible');
+    renderBoard();
+    toast('✓ Semana cerrada (modo demo)', 'ok');
+    return;
+  }
+
+  showLoading(true);
+  try {
+    const res = await apiPost({ action: 'closeWeek', weekId: state.weekId, usuario: state.usuario });
+    if (res.ok) {
+      await loadBoard();
+      renderBoard();
+      toast('✓ Semana cerrada', 'ok');
+    } else toast('✗ ' + res.error, 'err');
+  } catch(e) { toast('✗ Error', 'err'); }
+  showLoading(false);
+}
+
+// ─────────────────────────────────────────────
+//  MODAL HELPERS
+// ─────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on overlay click
+document.querySelectorAll('.overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// ─────────────────────────────────────────────
+//  UI HELPERS
+// ─────────────────────────────────────────────
+function showLoading(show) {
+  document.getElementById('loading').classList.toggle('show', show);
+}
+
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = `show ${type}`;
+  setTimeout(() => { el.className = ''; }, 3000);
+}
+</script>
+</body>
+</html>
